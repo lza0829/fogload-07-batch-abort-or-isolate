@@ -1,0 +1,13 @@
+{
+  "nn": "07",
+  "stem": "07-batch-abort-or-isolate",
+  "arms": [
+    "batch_abort_all",
+    "batch_isolate_bad"
+  ],
+  "labels": {
+    "batch_abort_all": "整批中止",
+    "batch_isolate_bad": "隔离续抽"
+  },
+  "fixture": "batchrun"
+}
