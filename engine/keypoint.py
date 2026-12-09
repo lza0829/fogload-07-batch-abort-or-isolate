@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from engine.catalog import get_sample, load_expected
 from engine.dynamic_trace import run_dynamic
+from engine.policy_runtime import stamp_active_arm
 from engine.present import lines_of, table, view
 
 
@@ -37,4 +38,4 @@ def compare_keypoints(sample_id: str, dynamic: dict | None = None) -> dict:
         table_data=table(["关键点", "结果"], rows or [["（无）", "-"]]),
     )
     out.update({"ok": ok, "sample_id": sample_id, "missing": missing, "got": got})
-    return out
+    return stamp_active_arm(out)

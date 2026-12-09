@@ -1,0 +1,8 @@
+{
+  "payload_text": "FOGLOAD-BADDYN::dyn-fail-ledger-01",
+  "keypoints": ["baddyn-ledger", "dyn-fail-01"],
+  "stages": ["enter_main", "decode_attempt"],
+  "fault": "dynamic_failure",
+  "deliverable": false,
+  "note": "固定坏样：动态解码阶段失败退出，迹中不产出 PAYLOAD；完整页仅用于对拍证明它没有冒充成功正文。"
+}

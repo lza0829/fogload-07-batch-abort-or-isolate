@@ -59,6 +59,17 @@ def run_suite(sample_ids: List[str] | None = None) -> dict:
     all_ok = all_ok and ready
     report_lines.append("裁决面：" + ("就绪" if ready else "未就绪") + "（" + reason + "）")
     out.update({"ok": all_ok, "report": "\n".join(report_lines), "sample_ids": ids, "policy_ready": ready, "policy_reason": reason})
+    # 批交付账：在同一份分样本结论上，按当前 dial 纪律投影「本批成功交付编号集合」。
+    # 注意这与上面的严格合取总评 all_ok 是两件事：隔离档允许混合批分样本部分交付。
+    try:
+        from engine.batch_runner import project_suite_delivery
+
+        delivery = project_suite_delivery(ids, rows, ready)
+        out["delivery"] = delivery
+        out["delivered_ids"] = list(delivery.get("delivered_ids") or [])
+    except Exception as exc:  # noqa: BLE001 - 交付投影失败不拖垮合取报告
+        out["delivery"] = {"policy_ready": False, "status": "delivery_projection_error", "detail": str(exc)}
+        out["delivered_ids"] = []
     # 附带首份失败对照方便观测
     if ids:
         out["contrast"] = compare_paths(ids[0])

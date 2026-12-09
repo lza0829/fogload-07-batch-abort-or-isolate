@@ -56,6 +56,10 @@ class SuiteBody(BaseModel):
     sample_ids: Optional[list[str]] = None
 
 
+class BatchRunBody(BaseModel):
+    rounds: int = 1
+
+
 class DialBody(BaseModel):
     arm: Optional[str] = None
 
@@ -187,6 +191,15 @@ def api_suite(body: SuiteBody):
     # 合取页只要摘要/表格/报告，不要嵌套 contrast 对象
     cleaned = ui_only(result)
     return cleaned
+
+
+@app.post("/api/batch/run")
+def api_batch_run(body: BatchRunBody):
+    """07 主题：固定好坏批次 × 中止/隔离双纪律的多轮对拍，返回换边总表与校验报告。"""
+    from engine.batch_runner import batch_view
+
+    rounds = max(1, min(int(body.rounds or 1), 5))
+    return ui_only(batch_view(rounds=rounds))
 
 
 @app.post("/api/rebuild")

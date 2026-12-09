@@ -28,6 +28,32 @@ SAMPLES: List[Dict[str, Any]] = [
 ]
 
 
+# 批跑固定坏样：只服务「合取批跑·中止/隔离」矩阵，不进观测页样本目录
+# （前端选择器与 /api/samples 仍只列 alpha/beta 两个好样）。
+# fault 标明坏样维度：dynamic_failure=动态失败；truncated_extract=半截截断。
+# 注意：迹缓冲顶穿、校验失败隔离属于其他议题，不在此注册表内。
+BATCH_SAMPLES: List[Dict[str, Any]] = [
+    {
+        "id": "bad_dyn",
+        "name": "动态失败样",
+        "binary": "sample_bad_dyn",
+        "blurb": "解码阶段固定失败退出，动态迹里没有 PAYLOAD。",
+        "obfuscation": "XOR 编码 + 运行期故障",
+        "fault": "dynamic_failure",
+        "deliverable": False,
+    },
+    {
+        "id": "bad_cut",
+        "name": "半截截断样",
+        "binary": "sample_bad_cut",
+        "blurb": "荷载只吐出半截前缀就中断，关键点缺一。",
+        "obfuscation": "XOR 编码 + 中途截断",
+        "fault": "truncated_extract",
+        "deliverable": False,
+    },
+]
+
+
 def _expected_path(sample_id: str) -> Path:
     return EXPECTED_DIR / f"{sample_id}.json"
 
@@ -46,6 +72,9 @@ def binary_path(sample_id: str) -> Path:
 
 def get_sample(sample_id: str) -> dict:
     for s in SAMPLES:
+        if s["id"] == sample_id:
+            return dict(s)
+    for s in BATCH_SAMPLES:
         if s["id"] == sample_id:
             return dict(s)
     raise KeyError(sample_id)

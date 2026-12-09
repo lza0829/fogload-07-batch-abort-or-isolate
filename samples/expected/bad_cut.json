@@ -1,0 +1,8 @@
+{
+  "payload_text": "FOGLOAD-BADCUT::half-cut-ledger-02",
+  "keypoints": ["cut-ledger", "half-02"],
+  "stages": ["enter_main", "decode_prefix", "cut_off"],
+  "fault": "truncated_extract",
+  "deliverable": false,
+  "note": "固定坏样：荷载只吐出 24/34 的半截前缀即中断，关键点缺 half-02；半截正文不得与完整还原页判等。"
+}

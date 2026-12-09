@@ -48,3 +48,25 @@ def apply_to_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
     arm = read_dial().get("arm")
     mod = importlib.import_module(f"engine.policies.{arm}.handler")
     return mod.apply(out)
+
+
+def stamp_active_arm(bundle: dict[str, Any]) -> dict[str, Any]:
+    """给单个阶段产物盖上当前 dial 选定的裁决臂账。
+
+    与 apply_to_bundle 的区别：未选定/未就绪时原样返回，绝不把阶段自身的
+    事实 ok 改写成 False。供 recover/keypoint 等直接调用路径保证
+    「同一本裁决账」（pages_same_authority 探针依赖 rec 与 keys 的 active_arm 一致）。
+    """
+    try:
+        arm = read_dial().get("arm")
+        if not arm or arm not in listed_arms():
+            return bundle
+        if not arm_module_ready(arm):
+            return bundle
+        mod = importlib.import_module(f"engine.policies.{arm}.handler")
+        apply = getattr(mod, "apply", None)
+        if not callable(apply):
+            return bundle
+        return apply(dict(bundle))
+    except Exception:  # noqa: BLE001 - 盖章失败不得影响抽取事实
+        return bundle

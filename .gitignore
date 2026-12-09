@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+node_modules/
+frontend/dist/
+
+# 运行期产物：动态迹与 dial 裁决状态不入库（证据报告在 data/batch_reports/，保留）
+data/runs/*.trace
+data/dial.json
+
+# 本地临时检查目录
+/tmp/

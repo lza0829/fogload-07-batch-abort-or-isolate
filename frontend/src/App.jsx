@@ -21,6 +21,7 @@ const NAV = [
   ["/keypoints", "关键点对读"],
   ["/memslice", "内存切片"],
   ["/suite", "抽取合取"],
+  ["/batch", "批跑对拍"],
   ["/dial", "裁决选择"],
   ["/contrast", "失败对照"],
 ];
@@ -193,6 +194,45 @@ function SuitePage() {
   );
 }
 
+function BatchPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    setBusy(true);
+    setErr("");
+    try {
+      const d = await api("/api/batch/run", {
+        method: "POST",
+        body: JSON.stringify({ rounds: 1 }),
+      });
+      setData(d);
+    } catch (e) {
+      setErr(String(e.message || e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  useEffect(() => {
+    run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <Board
+      title="合取批跑·双纪律对拍"
+      data={data}
+      err={err}
+      busy={busy}
+      onRefresh={run}
+      extra={
+        <button type="button" disabled={busy} onClick={run}>
+          {busy ? "批跑对拍中…" : "重跑固定批次"}
+        </button>
+      }
+    />
+  );
+}
+
 function Shell({ children }) {
   const { sampleId, setSampleId } = useContext(SampleCtx);
   return (
@@ -243,6 +283,7 @@ export default function App() {
           <Route path="/keypoints" element={<SamplePage endpoint="/api/keypoints" title="关键点对读" />} />
           <Route path="/memslice" element={<SamplePage endpoint="/api/memslice" title="内存切片" />} />
           <Route path="/suite" element={<SuitePage />} />
+          <Route path="/batch" element={<BatchPage />} />
           <Route path="/dial" element={<DialPage />} />
           <Route path="/contrast" element={<SamplePage endpoint="/api/contrast" title="失败对照" />} />
         </Routes>
